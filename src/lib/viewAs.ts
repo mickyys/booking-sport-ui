@@ -1,6 +1,7 @@
 // Modo "ver como centro" del superadmin: mientras haya un centro activo, las
-// llamadas a /admin/* de la API envían X-View-Center-Id (el backend las limita
-// a solo lectura).
+// llamadas a /admin/* de la API envían X-View-Center-Id (el backend permite
+// lectura y la gestión de espacios/canchas; el resto de escrituras sigue
+// bloqueado).
 export const VIEW_CENTER_HEADER = 'X-View-Center-Id';
 
 let viewCenterId: string | null = null;
