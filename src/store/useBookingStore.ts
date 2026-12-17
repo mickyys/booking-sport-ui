@@ -726,7 +726,7 @@ export const useBookingStore = create<BookingState, [["zustand/persist", Partial
             name: c.name,
             shortName: c.name.split(' ')[0],
             type: c.description || 'Pasto Sintético',
-            image: c.image || '/images/cancha1.jpeg',
+            image: c.image_url || c.image || '/images/cancha1.jpeg',
             centerId: c.sport_center_id
           });
         });
