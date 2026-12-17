@@ -14,6 +14,7 @@ import { useBookingActions } from '@/hooks/useBookingActions';
 import { resolveBranding } from '@/utils/branding';
 import { buildFacilityCatalog, quinchoToDayFacility } from '@/data/facilities';
 import { Court } from '@/types';
+import { format, startOfToday } from 'date-fns';
 import { CourtBookingSection } from '@/components/booking/CourtBookingSection';
 import { MonthlyFacilityBookingSection } from '@/components/booking/MonthlyFacilityBookingSection';
 import { PaymentModal } from '@/components/booking/PaymentModal';
@@ -34,12 +35,11 @@ export const SportCenterDetailView: React.FC<SportCenterDetailViewProps> = ({ sl
   const { user } = useAuth();
   const {
     sportCenterBySlug: center,
-    courts,
     schedules,
     isLoading,
     facilitiesBySlug,
     fetchSportCenterBySlug,
-    fetchCourts,
+    fetchSchedules,
   } = useBookingStore();
 
   const {
@@ -55,9 +55,12 @@ export const SportCenterDetailView: React.FC<SportCenterDetailViewProps> = ({ sl
     if (slug) fetchSportCenterBySlug(slug);
   }, [slug, fetchSportCenterBySlug]);
 
+  const centerId = center?.id || '';
+
+  // Las canchas del centro (con su imagen) salen de sus schedules: no se baja el listado de todos los centros.
   useEffect(() => {
-    if (courts.length === 0) fetchCourts();
-  }, [courts.length, fetchCourts]);
+    if (centerId) fetchSchedules(centerId, format(startOfToday(), 'yyyy-MM-dd'));
+  }, [centerId, fetchSchedules]);
 
   const branding = useMemo(() => resolveBranding(center?.branding), [center?.branding]);
   const { isPrivate, hasAccess } = useCenterAccess(center);
@@ -69,13 +72,20 @@ export const SportCenterDetailView: React.FC<SportCenterDetailViewProps> = ({ sl
     [facilitiesBySlug, slug]
   );
 
-  const centerId = center?.id || '';
-  const courtsForCenter = useMemo(
+  const courtsForCenter = useMemo<Court[]>(
     () =>
-      courts
-        .filter((c) => c.centerId === centerId)
+      schedules
+        .filter((cs: any) => !cs.category || cs.category === 'cancha')
+        .map((cs: any) => ({
+          id: cs.id,
+          name: cs.name,
+          shortName: cs.name?.split(' ')[0] || 'Cancha',
+          type: cs.type || '',
+          image: cs.image_url || '/images/cancha1.jpeg',
+          centerId,
+        }))
         .sort((a, b) => a.name.localeCompare(b.name, 'es', { numeric: true })),
-    [courts, centerId]
+    [schedules, centerId]
   );
 
   const allSpaces = useMemo<SpaceOption[]>(() => {
@@ -84,7 +94,7 @@ export const SportCenterDetailView: React.FC<SportCenterDetailViewProps> = ({ sl
         id: c.id,
         category: 'cancha' as const,
         name: c.name,
-        image: c.image_url || c.image || '',
+        image: c.image,
         subLabel: c.type || undefined,
       })),
       ...facilities.quinchos.map((q) => ({
@@ -291,7 +301,7 @@ export const SportCenterDetailView: React.FC<SportCenterDetailViewProps> = ({ sl
               {activeCategory === 'cancha' && (
                 <CourtBookingSection
                   centerId={centerId}
-                  courts={courts}
+                  courts={courtsForCenter}
                   branding={branding}
                   onBookSlot={handleBookSlot}
                   selectedCourtId={selectedSpaceId}
@@ -423,7 +433,7 @@ export const SportCenterDetailView: React.FC<SportCenterDetailViewProps> = ({ sl
           (() => {
             const fromSchedule = schedules.find((cs) => cs.id === selectedSlot.courtId);
             const court: Court =
-              courts.find((c) => c.id === selectedSlot.courtId) ||
+              courtsForCenter.find((c) => c.id === selectedSlot.courtId) ||
               (fromSchedule
                 ? {
                     id: fromSchedule.id,
