@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from 'react';
+import { withImageFallback } from '@/lib/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   MapPin, Trophy, Clock, CheckCircle, Phone, Mail, ChevronRight,
@@ -174,7 +175,7 @@ export const SportCenterDetailView: React.FC<SportCenterDetailViewProps> = ({ sl
     <div className="min-h-screen bg-slate-50 pb-24 lg:pb-0">
       {/* Hero */}
       <header className="relative h-60 overflow-hidden md:h-80">
-        <img src={center.image} alt="" className="h-full w-full object-cover" />
+        <img src={center.image} alt="" onError={withImageFallback} className="h-full w-full object-cover" />
         <div className="absolute inset-0" style={{ background: branding.heroGradient }} />
 
         <div className="absolute left-0 right-0 top-0 flex items-center justify-between p-4">
