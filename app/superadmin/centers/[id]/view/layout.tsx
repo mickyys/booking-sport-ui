@@ -34,7 +34,7 @@ const ViewHeader: React.FC<{ basePath: string }> = ({ basePath }) => {
       <div className="flex flex-col gap-2 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="flex items-center gap-2 text-sm font-semibold text-indigo-900">
           <Eye size={16} aria-hidden="true" />
-          Viendo {currentSportCenter?.name || 'centro'} como superadmin (solo lectura)
+          Viendo {currentSportCenter?.name || 'centro'} como superadmin · puedes gestionar espacios y horarios
         </p>
         <Link
           href={`/superadmin/centers/${centerId}`}

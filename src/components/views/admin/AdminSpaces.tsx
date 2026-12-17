@@ -158,23 +158,18 @@ export const AdminSpaces: React.FC<AdminSpacesProps> = ({ sportCenter }) => {
   }, [spaces, filter, query]);
 
   const handleSave = async (space: Space) => {
-    try {
-      const sportCenterId = sportCenter?.id || sportCenter?._id;
-      if (space.id) {
-        const { id, sport_center_id, ...data } = space;
-        await updateAdminSpace(id, data, getAccessTokenSilently);
-        toast.success('Espacio actualizado');
-      } else {
-        await createAdminSpace({ ...space, sport_center_id: sportCenterId }, getAccessTokenSilently);
-        toast.success('Espacio creado');
-      }
-      setShowForm(false);
-      setEditingSpace(null);
-      load();
-    } catch (error) {
-      console.error('Error saving space:', error);
-      toast.error('Error al guardar el espacio');
+    const sportCenterId = sportCenter?.id || sportCenter?._id;
+    if (space.id) {
+      const { id, sport_center_id, ...data } = space;
+      await updateAdminSpace(id, data, getAccessTokenSilently);
+      toast.success('Espacio actualizado');
+    } else {
+      await createAdminSpace({ ...space, sport_center_id: sportCenterId }, getAccessTokenSilently);
+      toast.success('Espacio creado');
     }
+    setShowForm(false);
+    setEditingSpace(null);
+    load();
   };
 
   const confirmDelete = async () => {
@@ -185,9 +180,9 @@ export const AdminSpaces: React.FC<AdminSpacesProps> = ({ sportCenter }) => {
       setIsDeleteDialogOpen(false);
       setSpaceToDelete(null);
       load();
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error deleting space:', error);
-      toast.error('Error al eliminar el espacio');
+      toast.error(error?.response?.data?.error || 'Error al eliminar el espacio');
     }
   };
 

@@ -1,6 +1,7 @@
 "use client";
 
 import React from 'react';
+import { withImageFallback } from '@/lib/image';
 import { MapPin, Star, ChevronRight, Car, ShowerHead, Wifi, Coffee, Clock } from 'lucide-react';
 import { motion } from 'framer-motion';
 import Link from 'next/link';
@@ -43,6 +44,7 @@ export const TenantCard: React.FC<TenantCardProps> = ({ center, index }) => {
         <img
           src={center.image}
           alt={center.name}
+          onError={withImageFallback}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
         <div className="absolute inset-0" style={{ background: branding.heroGradient }} />

@@ -1,6 +1,7 @@
 "use client";
 
 import React from 'react';
+import { withImageFallback } from '@/lib/image';
 import { motion } from 'framer-motion';
 import { Trophy, Building2, Users, Zap } from 'lucide-react';
 
@@ -23,7 +24,7 @@ const MarketplaceHero: React.FC<MarketplaceHeroProps> = ({
       <div className="absolute inset-0 grid grid-cols-3 gap-0 opacity-30">
         {centers.slice(0, 9).map((c, i) => (
           <div key={i} className="relative overflow-hidden">
-            <img src={c.image} alt="" className="w-full h-full object-cover" />
+            <img src={c.image} alt="" onError={withImageFallback} className="w-full h-full object-cover" />
           </div>
         ))}
         {centers.length === 0 && (
