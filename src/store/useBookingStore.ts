@@ -59,6 +59,8 @@ interface BookingState {
   sportCenterBySlug: SportCenter | null;
   /** Facilities (quincho/sede/piscina) cacheadas por slug; llegan con GET /sport-centers/slug/{slug}. */
   facilitiesBySlug: Record<string, Facility[]>;
+  /** Canchas de cada centro, cacheadas por slug. */
+  courtsBySlug: Record<string, Court[]>;
   cities: string[];
   /** true cuando el filtro por radio no dejó centros y el backend devolvió los más cercanos. */
   usedRadiusFallback: boolean;
@@ -69,6 +71,8 @@ interface BookingState {
   fetchSportCenters: (filters?: { page?: number; limit?: number; name?: string; city?: string; date?: string; hour?: number; lat?: number; lng?: number; radius?: number }) => Promise<void>;
   fetchCities: () => Promise<string[]>;
   fetchCourts: () => Promise<void>;
+  /** Carga solo las canchas del centro (GET /sport-centers/slug/{slug}/spaces). */
+  fetchCenterCourts: (slug: string) => Promise<void>;
   fetchSchedules: (centerId: string, date?: string) => Promise<void>;
   fetchAdminSchedules: (centerId: string, date: string | undefined, getToken: (options?: any) => Promise<string>) => Promise<any[]>;
   fetchAdminSchedulesRange: (centerId: string, from: string, to: string, getToken: (options?: any) => Promise<string>) => Promise<Record<string, any[]> | null>;
@@ -181,6 +185,7 @@ export const useBookingStore = create<BookingState, [["zustand/persist", Partial
   recurringSeries: [],
   sportCenterBySlug: null,
   facilitiesBySlug: {},
+  courtsBySlug: {},
   recurringReservations: [],
 
   fetchRecurringSeries: async (getToken: (options?: any) => Promise<string>) => {
@@ -703,6 +708,31 @@ export const useBookingStore = create<BookingState, [["zustand/persist", Partial
     } catch (err) {
       console.error("Error fetching sport center by ID:", err);
       return null;
+    }
+  },
+
+  fetchCenterCourts: async (slug: string) => {
+    try {
+      const { data } = await api.get(`/sport-centers/slug/${slug}/spaces`);
+      const spaces: any[] = Array.isArray(data?.spaces) ? data.spaces : [];
+      const centerCourts: Court[] = spaces.map((c: any) => ({
+        id: c.id || c._id,
+        name: c.name,
+        shortName: c.name.split(' ')[0],
+        type: c.description || 'Pasto Sintético',
+        image: c.image_url || c.image || '/images/cancha1.jpeg',
+        centerId: c.sport_center_id,
+      }));
+      const ids = new Set(centerCourts.map((c) => c.id));
+      set({
+        courtsBySlug: { ...get().courtsBySlug, [slug]: centerCourts },
+        // Se mezclan en `courts` para que el resto del flujo de reserva las encuentre.
+        courts: [...get().courts.filter((c) => !ids.has(c.id)), ...centerCourts],
+      });
+    } catch (err) {
+      console.error('Error fetching center courts:', err);
+      // Si el endpoint del centro aún no está desplegado, se usa el listado general.
+      if (!get().courtsBySlug[slug]) await get().fetchCourts();
     }
   },
 

@@ -34,13 +34,14 @@ export const SportCenterDetailView: React.FC<SportCenterDetailViewProps> = ({ sl
   const { user } = useAuth();
   const {
     sportCenterBySlug: center,
-    courts,
+    courtsBySlug,
     schedules,
     isLoading,
     facilitiesBySlug,
     fetchSportCenterBySlug,
-    fetchCourts,
+    fetchCenterCourts,
   } = useBookingStore();
+  const courts = useMemo(() => courtsBySlug[slug] ?? [], [courtsBySlug, slug]);
 
   const {
     selectedSlot,
@@ -56,8 +57,8 @@ export const SportCenterDetailView: React.FC<SportCenterDetailViewProps> = ({ sl
   }, [slug, fetchSportCenterBySlug]);
 
   useEffect(() => {
-    if (courts.length === 0) fetchCourts();
-  }, [courts.length, fetchCourts]);
+    if (slug) fetchCenterCourts(slug);
+  }, [slug, fetchCenterCourts]);
 
   const branding = useMemo(() => resolveBranding(center?.branding), [center?.branding]);
   const { isPrivate, hasAccess } = useCenterAccess(center);
