@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { isLoadableImage } from '@/lib/image';
 import { useAuth0 } from '@auth0/auth0-react';
 import { useRouter } from 'next/navigation';
 import {
@@ -260,6 +261,10 @@ export const CenterOnboardingWizard: React.FC = () => {
                     paymentMode === 'pay_online' ? 'PAY_ONLINE' : 'PAY_AT_CENTER',
                 );
             } else if (step === 4) {
+                if (imageUrl.trim() && !(await isLoadableImage(imageUrl.trim()))) {
+                    toast.error('La URL no es una imagen válida. Usa un enlace directo a la imagen (.jpg, .png, .webp).');
+                    return;
+                }
                 await updateSportCenterOnboarding(
                     { step: 4, image_url: imageUrl },
                     getToken,

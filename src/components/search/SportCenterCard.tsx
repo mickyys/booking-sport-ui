@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useState } from 'react';
+import { withImageFallback } from '@/lib/image';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
@@ -59,6 +60,7 @@ const SportCenterCard: React.FC<SportCenterCardProps> = ({ center, index, date, 
           <img
             src={center.image}
             alt={center.name}
+            onError={withImageFallback}
             className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
           />
 
